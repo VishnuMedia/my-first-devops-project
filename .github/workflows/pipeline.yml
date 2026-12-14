@@ -4,12 +4,15 @@ on:
   push:
     branches:
       - main
+
+  pull_request:
+    branches:
+      - main
+
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 jobs:
   build-and-test:
@@ -30,14 +33,26 @@ jobs:
       - name: Test website heading
         run: grep -q "Welcome to Vishnu DevOps" dist/index.html
 
+      - name: Test contact section
+        run: grep -q "Contact Us" dist/index.html
+
       - name: Prepare deployment package
+        if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
 
   deploy:
     needs: build-and-test
+
+    if: github.ref == 'refs/heads/main'
+
     runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
 
     environment:
       name: github-pages
